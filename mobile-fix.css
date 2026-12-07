@@ -1,0 +1,125 @@
+/* Mobile viewport containment for Safari and installed iOS apps. */
+html,
+body,
+#app {
+  width: 100dvw;
+  min-width: 100dvw;
+  max-width: 100dvw;
+  margin: 0;
+  overflow-x: clip;
+}
+
+#app > .app-shell,
+.app-shell {
+  width: 100dvw !important;
+  min-width: 100dvw;
+  max-width: 100dvw !important;
+  overflow-x: hidden;
+}
+
+.topbar,
+.sidebar,
+.main-content,
+.surface,
+.stack,
+.form-stack,
+.form-layout,
+.dashboard-grid {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.main-content,
+.form-layout,
+.dashboard-grid {
+  width: 100%;
+}
+
+.main-content {
+  overflow-x: hidden;
+}
+
+.form-layout > *,
+.dashboard-grid > *,
+.metric-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#ticket-form,
+.dashboard-grid,
+.metric-grid {
+  contain: inline-size;
+}
+
+.form-stack label,
+.form-layout label,
+.inline-admin label {
+  min-width: 0;
+  overflow: hidden;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+input[type="file"] {
+  display: block;
+  width: 0;
+  min-width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.table-wrap {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap table {
+  min-width: 680px;
+}
+
+@media (max-width: 600px) {
+  .main-content,
+  .form-layout,
+  .form-layout > * {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .table-wrap {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  input[type="file"] {
+    font-size: .72rem;
+    padding: 8px;
+  }
+
+  input[type="file"]::file-selector-button {
+    max-width: 48%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@supports not (width: 100dvw) {
+  html,
+  body,
+  #app,
+  #app > .app-shell,
+  .app-shell {
+    width: 100vw;
+    min-width: 100vw;
+    max-width: 100vw;
+  }
+}

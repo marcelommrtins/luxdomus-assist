@@ -1,0 +1,14 @@
+{
+  "name": "LuxDomus Assist",
+  "short_name": "LD Assist",
+  "id": "/",
+  "description": "Assistência técnica e passaporte digital do imóvel.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#ffffff",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/assets/luxdomus-ld.png", "sizes": "any", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
