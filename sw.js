@@ -1,4 +1,4 @@
-const CACHE = 'luxdomus-assist-v63';
+const CACHE = 'luxdomus-assist-v64';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -17,6 +17,8 @@ const APP_SHELL = [
   '/ai-settings.js?v=57',
   '/ai-settings-data.js?v=49',
   '/ai-settings.css?v=47',
+  '/dark.css?v=1',
+  '/theme.js?v=1',
   '/auth-return.js?v=50',
   '/client-records.js?v=50',
   '/app-client.js?v=63',

@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js?v=47';
+import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase.js?v=47';
 
 const statuses = new Set(['not_tested','success','invalid_key','no_credit','not_allowed','unavailable']);
 const messages = {
@@ -34,7 +34,7 @@ async function request(action, payload = {}) {
   const mutation = ['save_key','disable'].includes(action);
   let response;
   try {
-    response = await fetch('/api/projects/ai',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${session.access_token}`},body:JSON.stringify({action,...payload})});
+    response = await fetch(`${SUPABASE_URL}/functions/v1/project-ai`,{method:'POST',headers:{'content-type':'application/json',apikey:SUPABASE_PUBLISHABLE_KEY,authorization:`Bearer ${session.access_token}`},body:JSON.stringify({action,...payload})});
   } catch {
     const error = new Error('Não foi possível confirmar a operação. Atualize a situação antes de tentar novamente.');
     if (mutation || action === 'test_connection') error.uncertain = true;

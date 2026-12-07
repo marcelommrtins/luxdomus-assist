@@ -1,0 +1,36 @@
+
+/* Ajustes manuais: lugares onde o azul da marca é fundo e o branco é texto. */
+html[data-theme="dark"] .button.primary,
+html[data-theme="dark"] .skip-link { color:#0a1626;background:var(--gold);border-color:var(--gold);box-shadow:none; }
+html[data-theme="dark"] .button.primary:hover { background:#e6b862;border-color:#e6b862; }
+html[data-theme="dark"] .button.primary svg { color:#0a1626; }
+html[data-theme="dark"] .care-card { color:#fff;background:linear-gradient(145deg,#14305a,#0f2747);border:1px solid var(--line); }
+html[data-theme="dark"] .care-card h2 { color:#fff; }
+html[data-theme="dark"] .login-page { background:var(--cream); }
+html[data-theme="dark"] .login-brand { color:#fff;background:#0d1d33; }
+html[data-theme="dark"] .login-brand h1 { color:#fff; }
+html[data-theme="dark"] .availability { color:#0a1626; }
+html[data-theme="dark"] .modal-backdrop { background:#020812cc; }
+html[data-theme="dark"] .surface,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .login-card { box-shadow:0 8px 30px #0006; }
+html[data-theme="dark"] img.invert-dark { filter:invert(1) hue-rotate(180deg); }
+
+/* Botão de tema (claro e escuro). */
+.theme-toggle{display:grid;place-items:center;width:39px;height:39px;padding:0;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:10px}
+.theme-toggle:hover{color:var(--navy);background:var(--soft)}
+.theme-toggle svg{width:18px;height:18px}
+.theme-toggle .t-sun,.theme-toggle .t-moon,.theme-toggle .t-auto{display:none}
+.theme-toggle[data-mode="light"] .t-sun,.theme-toggle[data-mode="dark"] .t-moon,.theme-toggle[data-mode="system"] .t-auto,.theme-toggle:not([data-mode]) .t-auto{display:block}
+.login-card{position:relative}
+.login-theme{position:absolute;top:14px;right:14px}
+
+/* Clientes novos aguardando liberação (painel do administrador). */
+.signup-queue{margin-bottom:1rem;border-left:4px solid var(--gold)}
+.signup-queue .section-head{align-items:flex-start}
+.signup-queue .section-head p{margin-top:4px;font-size:.8rem;max-width:560px}
+.signup-queue-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.signup-queue-list>div{display:grid;gap:3px;padding:10px 12px;background:var(--soft);border-radius:9px;font-size:.8rem}
+.signup-queue-list small{overflow-wrap:anywhere}
+@media(max-width:600px){.signup-queue .section-head{flex-direction:column}.signup-queue .button{width:100%}}
+html[data-theme="dark"] .login-brand .availability{color:#0a1626;background:var(--gold)}

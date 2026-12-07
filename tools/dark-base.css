@@ -1,0 +1,21 @@
+/* LD Assist: modo noturno.
+   Ativado por html[data-theme="dark"] (theme.js decide: sistema, claro ou escuro).
+   Paleta: azul-noite da marca com dourado; textos em creme. */
+html[data-theme="dark"] {
+  color-scheme:dark;
+  --cream:#0a1626;      /* fundo da página */
+  --white:#101f35;      /* cartões e superfícies */
+  --soft:#16283f;       /* superfícies internas */
+  --line:#24395a;
+  --ink:#e4e9f0;
+  --muted:#9cadc1;
+  --navy:#f1e4c6;       /* títulos e textos de destaque */
+  --navy-2:#e2cf9f;
+  --gold:#d9a54a;
+  --gold-soft:#2a2417;
+  --green:#4fc596;
+  --red:#ef8085;
+  background:var(--cream);
+}
+html[data-theme="dark"] body { background:var(--cream); color:var(--ink); }
+html[data-theme="dark"] ::placeholder { color:#6f819a; }

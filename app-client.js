@@ -315,7 +315,7 @@ function renderLogin() {
         <p>${employeeAccessMode ? 'Seus documentos, solicitações e informações de trabalho em um acesso individual.' : 'Passaporte técnico, chamados organizados e atendimento especializado LuxDomus.'}</p>
         <span class="availability">${icon('calendar')} Solicitações 7 dias por semana</span>
       </section>
-      <section class="login-card">
+      <section class="login-card"><button class="theme-toggle login-theme" type="button" data-theme-toggle aria-label="Trocar tema"><svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="t-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="t-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
         <div><span class="eyebrow">${employeeAccessMode ? 'Acesso da equipe' : 'Acesso seguro'}</span><h2>${employeeAccessMode ? 'Entrar como funcionário' : 'Entrar no LuxDomus Assist'}</h2><p>${employeeAccessMode ? 'Use o email cadastrado pela LuxDomus na equipe.' : 'Acesse com sua conta LuxDomus.'}</p></div>
         <div id="auth-message"></div>
         <form id="login-form" class="form-stack">
@@ -324,7 +324,7 @@ function renderLogin() {
           <button class="button primary" type="submit">Entrar ${icon('arrow')}</button>
         </form>
         <button class="button ghost full" type="button" id="forgot-password">Esqueci minha senha</button>
-        <button class="button secondary full" type="button" id="create-account">Criar meu primeiro acesso</button>
+        <button class="button secondary full" type="button" id="create-account">${employeeAccessMode ? 'Criar meu acesso' : 'Sou cliente novo: criar conta'}</button>
         <small>Acesso protegido pelo Supabase.</small>
       </section>
     </main>`;
@@ -393,21 +393,25 @@ function renderPasswordReset(purpose,accountId) {
 }
 
 function openSignUp() {
-  openStandaloneModal(`<span class="eyebrow">Primeiro acesso</span><h2>${employeeAccessMode ? 'Criar acesso de funcionário' : 'Criar conta'}</h2><p class="modal-copy">${employeeAccessMode ? 'Use o mesmo email informado pela LuxDomus no cadastro da equipe. Depois confirme o email para vincular seu acesso.' : 'Use o e-mail que ficará vinculado ao seu imóvel.'}</p><div id="signup-message"></div><form id="signup-form" class="form-stack"><label>Nome completo<input name="name" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>Senha<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><button class="button primary full" type="submit">Criar acesso</button></form>`, root => {
+  openStandaloneModal(`<span class="eyebrow">Primeiro acesso</span><h2>${employeeAccessMode ? 'Criar acesso de funcionário' : 'Criar conta'}</h2><p class="modal-copy">${employeeAccessMode ? 'Use o mesmo email informado pela LuxDomus no cadastro da equipe. Depois confirme o email para vincular seu acesso.' : 'Crie sua conta com o e-mail que ficará vinculado ao seu imóvel. A LuxDomus libera o acesso ao imóvel depois de conferir o cadastro.'}</p><div id="signup-message"></div><form id="signup-form" class="form-stack"><label>Nome completo<input name="name" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>WhatsApp<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(48) 99999-9999"></label><label>Senha<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><button class="button primary full" type="submit">Criar conta</button></form>`, root => {
     root.querySelector('#signup-form').addEventListener('submit', async event => {
       event.preventDefault();
       const form = event.currentTarget;
       const data = new FormData(form);
       const button = form.querySelector('button');
       button.disabled = true; button.textContent = 'Criando…';
-      const result = await supabase.auth.signUp({ email: data.get('email').trim().toLowerCase(), password: data.get('password'), options: { data: { full_name: data.get('name').trim() } } });
+      const result = await supabase.auth.signUp({ email: data.get('email').trim().toLowerCase(), password: data.get('password'), options: { emailRedirectTo: `${location.origin}/`, data: { full_name: data.get('name').trim(), phone: String(data.get('phone') || '').trim() } } });
       if (result.error) {
         root.querySelector('#signup-message').innerHTML = `<div class="danger-message">${esc(result.error.message)}</div>`;
-        button.disabled = false; button.textContent = 'Criar acesso'; return;
+        button.disabled = false; button.textContent = 'Criar conta'; return;
       }
-      root.querySelector('#signup-message').innerHTML = '<div class="success-message">Conta criada. Confira seu e-mail para confirmar o acesso.</div>';
+      root.querySelector('#signup-message').innerHTML = '<div class="success-message">Conta criada. Confira seu e-mail para confirmar o cadastro. Depois a LuxDomus libera o acesso ao seu imóvel.</div>';
       form.remove();
-      if (result.data.session) await connectRemoteSession(result.data.session);
+      const phone = String(data.get('phone') || '').trim();
+      if (result.data.session) {
+        if (phone) await supabase.from('profiles').update({ phone }).eq('id', result.data.session.user.id);
+        await connectRemoteSession(result.data.session);
+      }
     });
   });
 }
@@ -459,7 +463,7 @@ function shell({ user, roleLabel, nav, content }) {
       </aside>
       <header class="topbar">
         <div class="topbar-leading"><button class="menu-toggle" type="button" data-sidebar-toggle aria-label="Abrir menu" aria-controls="app-sidebar" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><nav class="breadcrumbs" aria-label="Página atual"><span class="breadcrumb-root">${activeScreen.role === 'client' ? 'Meu espaço' : 'Console'}</span><span aria-hidden="true">/</span><strong class="breadcrumb-current">${esc(current)}</strong></nav></div>
-        <div class="topbar-right"><span class="workspace-pill"><i aria-hidden="true"></i>LuxDomus Assist</span>${user.role === 'employee' ? '' : '<button class="push-button" type="button" data-push-settings aria-label="Configurar notificações" title="Notificações">'+icon('bell')+'<span></span></button>'}<button class="profile-button" type="button" data-profile aria-label="Minha conta: ${esc(user.name)}"><span class="profile-avatar" aria-hidden="true">${esc(initials)}</span><span class="profile-info"><strong>${esc(user.name)}</strong><small>${esc(roleLabel)}</small></span><svg class="profile-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m7 10 5 5 5-5"/></svg></button></div>
+        <div class="topbar-right"><span class="workspace-pill"><i aria-hidden="true"></i>LuxDomus Assist</span><button class="theme-toggle" type="button" data-theme-toggle aria-label="Trocar tema"><svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="t-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="t-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>${user.role === 'employee' ? '' : '<button class="push-button" type="button" data-push-settings aria-label="Configurar notificações" title="Notificações">'+icon('bell')+'<span></span></button>'}<button class="profile-button" type="button" data-profile aria-label="Minha conta: ${esc(user.name)}"><span class="profile-avatar" aria-hidden="true">${esc(initials)}</span><span class="profile-info"><strong>${esc(user.name)}</strong><small>${esc(roleLabel)}</small></span><svg class="profile-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m7 10 5 5 5-5"/></svg></button></div>
       </header>
       <button class="sidebar-scrim" type="button" data-close-sidebar aria-label="Fechar menu" tabindex="-1"></button>
       <main class="main-content" id="main-content" tabindex="-1">${content}</main>
@@ -612,7 +616,7 @@ function renderClient(user, view = 'home') {
   const tickets = state.tickets.filter(item => item.clientId === user.id || accessiblePropertyIds.has(item.propertyId)).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
   if (!property) {
     const nav = navButton('home','Início','home','home');
-    const content = state.portalProjects?.length ? pageHead(`Olá, ${esc(user.name)}`,'Acompanhe suas obras com a LuxDomus.')+clientWorks() : `${pageHead(`Olá, ${esc(user.name)}`, 'Seu acesso está ativo e pronto para ser vinculado a um imóvel.')}<section class="surface empty-state"><div class="icon-box">${icon('house')}</div><h2>Aguardando o passaporte do imóvel</h2><p>A equipe LuxDomus fará o vínculo do seu imóvel, equipamentos e documentos a esta conta.</p><span class="status">Solicitações 7 dias por semana</span></section>`;
+    const content = state.portalProjects?.length ? pageHead(`Olá, ${esc(user.name)}`,'Acompanhe suas obras com a LuxDomus.')+clientWorks() : `${pageHead(`Olá, ${esc(user.name)}`, 'Seu acesso está ativo e pronto para ser vinculado a um imóvel.')}<section class="surface empty-state"><div class="icon-box">${icon('house')}</div><h2>Cadastro recebido</h2><p>A equipe LuxDomus vai conferir seus dados e vincular seu imóvel, equipamentos e documentos a esta conta. Assim que isso acontecer, você poderá abrir chamados por aqui.</p><a class="button secondary" href="https://wa.me/5548988170682?text=${encodeURIComponent('Olá! Criei minha conta no LD Assist e gostaria de liberar o acesso ao meu imóvel.')}" target="_blank" rel="noopener">Falar com a LuxDomus no WhatsApp</a></section>`;
     app.innerHTML = shell({ user, roleLabel:'Cliente', nav, content });
     bindShell(() => renderClient(user));
     return;
@@ -1148,9 +1152,12 @@ function adminDashboard() {
   const user = state.users.find(item => item.id === state.session?.userId);
   const firstName = String(user?.name || 'Equipe LuxDomus').trim().split(/\s+/)[0];
   const today = new Intl.DateTimeFormat('pt-BR', { timeZone:'America/Sao_Paulo', weekday:'long', day:'numeric', month:'long' }).format(new Date());
+  const waiting = state.users.filter(item => item.role === 'client' && !state.properties.some(property => propertyHasMember(property, item.id)));
+  const waitingCard = waiting.length ? `<section class="surface signup-queue"><div class="section-head"><div><h2>${waiting.length === 1 ? '1 cliente novo aguardando liberação' : waiting.length + ' clientes novos aguardando liberação'}</h2><p>Eles criaram a conta, mas só veem o imóvel e abrem chamados depois que você vincular um imóvel a eles.</p></div><button class="button primary" type="button" data-go-properties>${icon('house')} Vincular em Imóveis</button></div><div class="signup-queue-list">${waiting.map(item => `<div><strong>${esc(item.name || 'Sem nome')}</strong><small>${esc(item.email || '')}${item.phone ? ' · ' + esc(item.phone) : ''}</small></div>`).join('')}</div></section>` : '';
   return `
     ${pageHead('Visão geral', 'Acompanhe os atendimentos e a operação da LuxDomus.', '<button class="button primary" type="button" data-admin-new>'+icon('plus')+' Novo chamado</button>')}
     <section class="dashboard-overview"><div><span class="overview-kicker">Seu espaço de trabalho</span><h2 class="overview-title">Olá, ${esc(firstName)}.</h2><p class="overview-copy">Tudo o que você precisa acompanhar, em um só lugar.</p></div><div class="overview-meta"><span>${icon('calendar')}${esc(today)}</span><small>Atendimento e gestão LuxDomus</small></div></section>
+    ${waitingCard}
     <div class="metric-grid"><article><span class="metric-icon">${icon('shield')}</span><span>Chamados abertos</span><strong>${open}</strong><small>Todos os imóveis</small></article><article><span class="metric-icon metric-icon-warning">${icon('clock')}</span><span>Alta prioridade</span><strong>${urgent}</strong><small>Precisam de atenção</small></article><article><span class="metric-icon">${icon('house')}</span><span>Imóveis cadastrados</span><strong>${state.properties.length}</strong><small>${state.properties.reduce((sum,item)=>sum+item.equipment.length,0)} equipamentos mapeados</small></article></div>
     <div class="dashboard-grid"><section class="surface"><div class="section-head"><h2>Fila de atendimento</h2><button class="button ghost" type="button" data-go-tickets>Ver todos</button></div>${ticketTable(state.tickets.slice().reverse().slice(0,5))}</section><section class="surface"><div class="section-head"><h2>Novas oportunidades</h2><span class="status soft">${state.leads.length}</span></div>${state.leads.length ? state.leads.slice().reverse().map(item => `<div class="opportunity"><div class="icon-box">${icon('spark')}</div><div><strong>${esc(item.service)}</strong><span>${esc(clientName(item.clientId))} • ${formatDate(item.createdAt)}</span></div></div>`).join('') : '<div class="empty">Nenhum interesse registrado ainda.</div>'}</section></div>`;
 }
@@ -1542,6 +1549,7 @@ function bindAdminActions(user, view) {
   const go = next => renderAdmin(user, next);
   document.querySelectorAll('[data-go-tickets]').forEach(button => button.addEventListener('click', () => go('tickets')));
   document.querySelectorAll('[data-admin-new]').forEach(button => button.addEventListener('click', () => openAdminTicketForm(user, view)));
+  document.querySelectorAll('[data-go-properties]').forEach(button => button.addEventListener('click', () => go('properties')));
   document.querySelectorAll('[data-open-admin-ticket]').forEach(button => button.addEventListener('click', () => showAdminTicket(button.dataset.openAdminTicket, user, view)));
   document.querySelectorAll('[data-admin-restart-equipment]').forEach(button => button.addEventListener('click', async () => {
     const equipment = state.properties.flatMap(property => property.equipment).find(item => item.id === button.dataset.adminRestartEquipment);
@@ -1976,6 +1984,13 @@ async function connectRemoteSession(session) {
   app.innerHTML = '<main class="login-page"><section class="login-card"><h2>Carregando seu acesso…</h2><p>Conectando ao passaporte digital do imóvel.</p></section></main>';
   try {
     Object.assign(state, await loadRemoteState(session,{ employeeAccess:employeeAccessMode }));
+    // New client accounts: carry the WhatsApp typed at sign-up into the profile.
+    const me = state.users.find(user => user.id === session.user.id);
+    const signupPhone = String(session.user.user_metadata?.phone || '').trim().slice(0, 30);
+    if (me && me.role === 'client' && !me.phone && signupPhone) {
+      const { error } = await supabase.from('profiles').update({ phone: signupPhone }).eq('id', me.id);
+      if (!error) me.phone = signupPhone;
+    }
     render();
     startRealtimeSync(session);
     if (state.users.find(user => user.id === session.user.id)?.role !== 'employee') syncPushSubscription().then(refreshPushButton).catch(error => console.warn('push_sync', error));
